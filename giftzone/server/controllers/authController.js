@@ -34,7 +34,7 @@ const userShape = (u, role = 'customer') => ({ id: u.id, full_name: u.full_name,
 
 const register = asyncHandler(async (req, res) => {
   const { full_name, email, phone, password } = req.body;
-  const exists = await query('SELECT id FROM users WHERE email = ?', [email]);
+  const exists = await query('SELECT id FROM users WHERE email = ? UNION SELECT id FROM admins WHERE email = ?', [email, email]);
   if (exists.length) throw ApiError.conflict('An account with this email already exists');
   const hash = await bcrypt.hash(password, 12);
   const result = await query('INSERT INTO users (full_name, email, phone, password_hash) VALUES (?, ?, ?, ?)', [full_name, email, phone || null, hash]);
@@ -47,15 +47,16 @@ const login = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
   const invalid = ApiError.unauthorized('Incorrect email or password');
 
+  // Admin first: a customer account with the same email must not hide the admin login.
+  const [admin] = await query('SELECT * FROM admins WHERE email = ?', [email]);
+  if (admin && (await bcrypt.compare(password, admin.password_hash))) {
+    return res.json({ token: signToken(admin.id, 'admin'), user: userShape(admin, 'admin') });
+  }
   const [user] = await query('SELECT * FROM users WHERE email = ?', [email]);
   if (user) {
     if (!(await bcrypt.compare(password, user.password_hash))) throw invalid;
     if (user.status === 'blocked') throw ApiError.forbidden('This account has been blocked. Please contact support.');
     return res.json({ token: signToken(user.id, 'customer'), user: userShape(user) });
-  }
-  const [admin] = await query('SELECT * FROM admins WHERE email = ?', [email]);
-  if (admin && (await bcrypt.compare(password, admin.password_hash))) {
-    return res.json({ token: signToken(admin.id, 'admin'), user: userShape(admin, 'admin') });
   }
   // Run a dummy compare so response time doesn't reveal whether the email exists.
   await bcrypt.compare(password, '$2a$12$C6UzMDM.H6dfI/f/IKcEeO5J5nNmQJ0YbQ2m0m4yYkQy3f3P3JqBu');

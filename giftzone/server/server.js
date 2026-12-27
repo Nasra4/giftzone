@@ -19,7 +19,11 @@ if (process.env.NODE_ENV === 'production' && process.env.JWT_SECRET.length < 32)
 
 const app = express();
 app.set('trust proxy', 1);
-app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } })); // allow the client origin to display /uploads images
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: 'cross-origin' }, // allow the client origin to display /uploads images
+  // Product and category images are https URLs (Unsplash, or pasted by an admin).
+  contentSecurityPolicy: { directives: { imgSrc: ["'self'", 'data:', 'https:'] } },
+}));
 app.use(cors({ origin: (process.env.CLIENT_URL || 'http://localhost:5173').split(','), credentials: true }));
 app.use(express.json({ limit: '1mb' }));
 
