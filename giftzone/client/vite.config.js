@@ -6,8 +6,8 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      '/api': 'http://localhost:6000',
-      '/uploads': 'http://localhost:6000',
+      '/api': 'http://localhost:1000',
+      '/uploads': 'http://localhost:1000',
     },
   },
   build: {
