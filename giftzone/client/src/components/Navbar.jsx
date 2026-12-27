@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { FiSearch, FiHeart, FiShoppingBag, FiUser, FiMenu, FiX, FiChevronDown, FiLogOut, FiPackage, FiGrid, FiX as FiClear } from 'react-icons/fi';
+import { FiSearch, FiHeart, FiShoppingBag, FiUser, FiMenu, FiChevronDown, FiLogOut, FiPackage, FiGrid, FiX as FiClear } from 'react-icons/fi';
 import Logo from './Logo';
+import MobileDrawer from './MobileDrawer';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
@@ -55,7 +56,6 @@ export default function Navbar() {
     document.addEventListener('mousedown', close);
     return () => document.removeEventListener('mousedown', close);
   }, []);
-  useEffect(() => { document.body.style.overflow = mobileOpen ? 'hidden' : ''; return () => { document.body.style.overflow = ''; }; }, [mobileOpen]);
 
   const submitSearch = (e) => {
     e.preventDefault();
@@ -135,34 +135,17 @@ export default function Navbar() {
         </div>
       </div>
 
-      <AnimatePresence>
-        {mobileOpen && (
-          <>
-            <motion.div className="fixed inset-0 z-[60] bg-black/50" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setMobileOpen(false)} />
-            <motion.aside className="fixed inset-y-0 left-0 z-[61] flex w-[85%] max-w-sm flex-col overflow-y-auto bg-white p-5 shadow-2xl" initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ x: '-100%' }} transition={{ type: 'tween', duration: 0.25 }}>
-              <div className="mb-5 flex items-center justify-between"><Logo /><button className={iconBtn} onClick={() => setMobileOpen(false)} aria-label="Close menu"><FiX /></button></div>
-              <form onSubmit={(e) => { submitSearch(e); setMobileOpen(false); }} role="search" className="relative mb-5">
-                <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
-                <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search gifts" placeholder="Search gifts…" className="input pl-11" />
-              </form>
-              <nav className="flex flex-col text-base font-semibold">
-                {[['/', 'Home'], ['/shop', 'Shop all gifts'], ['/categories', 'Categories'], ['/wishlist', 'Wishlist'], ['/about', 'About'], ['/contact', 'Contact']].map(([to, label]) => (
-                  <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => `rounded-xl px-3 py-3 ${isActive ? 'bg-brand-soft text-brand' : ''}`}>{label}</NavLink>
-                ))}
-              </nav>
-              <p className="mb-2 mt-5 px-3 text-xs font-bold uppercase tracking-wider text-ink-soft">Shop by category</p>
-              <div className="flex flex-col text-sm">
-                {(categories || []).map((c) => <Link key={c.id} to={`/category/${c.slug}`} className="rounded-xl px-3 py-2 hover:bg-brand-soft">{c.name}</Link>)}
-              </div>
-              <div className="mt-auto flex gap-2 pt-6">
-                {user
-                  ? <button className="btn-outline flex-1" onClick={() => { logout(); navigate('/'); }}>Log out</button>
-                  : <><Link to="/login" className="btn-outline flex-1">Log in</Link><Link to="/register" className="btn-primary flex-1">Register</Link></>}
-              </div>
-            </motion.aside>
-          </>
-        )}
-      </AnimatePresence>
+      <MobileDrawer
+        open={mobileOpen}
+        onClose={() => setMobileOpen(false)}
+        categories={categories || []}
+        user={user}
+        isAdmin={isAdmin}
+        logout={() => { setMobileOpen(false); logout(); navigate('/'); }}
+        cartCount={cartCount}
+        wishlistCount={wishlist.count}
+        search={{ value: q, onChange: setQ, onSubmit: (e) => { submitSearch(e); setMobileOpen(false); } }}
+      />
     </header>
   );
 }
