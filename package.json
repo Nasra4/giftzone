@@ -1,0 +1,8 @@
+{
+  "name": "giftzone",
+  "private": true,
+  "scripts": {
+    "build": "npm ci --prefix giftzone/server && npm ci --prefix giftzone/client --include=dev && npm run build --prefix giftzone/client",
+    "start": "node giftzone/server/server.js"
+  }
+}
