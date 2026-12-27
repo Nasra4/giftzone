@@ -11,6 +11,17 @@ import SafeImage from '../../components/SafeImage';
 
 const blank = { title: '', subtitle: '', image: '', link: '' };
 
+const SOCIALS = [
+  ['social_instagram', 'Instagram', 'https://www.instagram.com/yourpage'],
+  ['social_facebook', 'Facebook', 'https://www.facebook.com/yourpage'],
+  ['social_tiktok', 'TikTok', 'https://www.tiktok.com/@yourpage'],
+  ['social_youtube', 'YouTube', 'https://www.youtube.com/@yourchannel'],
+  ['social_x', 'X (Twitter)', 'https://x.com/yourpage'],
+  ['social_telegram', 'Telegram', 'https://t.me/yourpage'],
+  ['social_snapchat', 'Snapchat', 'https://www.snapchat.com/add/yourpage'],
+  ['social_linkedin', 'LinkedIn', 'https://www.linkedin.com/company/yourpage'],
+];
+
 export default function Settings() {
   const { data, loading, error, reload } = useFetch(() => adminService.settings(), []);
   const [banners, setBanners] = useState([blank, blank]);
@@ -19,7 +30,7 @@ export default function Settings() {
 
   useEffect(() => {
     if (!data) return;
-    reset({ store_name: data.store_name, store_email: data.store_email, store_phone: data.store_phone, store_address: data.store_address, delivery_fee: data.delivery_fee, free_delivery_threshold: data.free_delivery_threshold, announcement_text: data.announcement_text, hero_image: data.hero_image });
+    reset({ store_name: data.store_name, store_email: data.store_email, store_phone: data.store_phone, store_address: data.store_address, delivery_fee: data.delivery_fee, free_delivery_threshold: data.free_delivery_threshold, announcement_text: data.announcement_text, hero_image: data.hero_image, ...Object.fromEntries(SOCIALS.map(([k]) => [k, data[k] || ''])) });
     try { const b = JSON.parse(data.promo_banners); setBanners([b[0] || blank, b[1] || blank]); } catch { setBanners([blank, blank]); }
   }, [data, reset]);
 
@@ -44,7 +55,7 @@ export default function Settings() {
   const card = 'card p-6';
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
-      <PageHeader title="Website settings" subtitle="Store information, delivery fees and homepage content" action={<button className="btn-primary btn-sm" disabled={isSubmitting}>{isSubmitting && <Spinner className="h-4 w-4" />} Save settings</button>} />
+      <PageHeader title="Website settings" subtitle="Store information, delivery fees, social links and homepage content" action={<button className="btn-primary btn-sm" disabled={isSubmitting}>{isSubmitting && <Spinner className="h-4 w-4" />} Save settings</button>} />
       <div className="grid gap-6 xl:grid-cols-2">
         <section className={card}>
           <h2 className="mb-4 font-display text-lg">Store information</h2>
@@ -65,6 +76,20 @@ export default function Settings() {
           <p className="mt-3 text-xs text-ink-soft">Orders at or above the free-delivery amount (after discounts) ship free. Checkout always recalculates this on the server.</p>
           <h2 className="mb-2 mt-6 font-display text-lg">Promotion bar</h2>
           <input className="input" placeholder="Announcement shown at the top of every page (leave empty to hide)" {...register('announcement_text')} />
+        </section>
+
+        <section className={`${card} xl:col-span-2`}>
+          <h2 className="mb-1 font-display text-lg">Social media links</h2>
+          <p className="mb-4 text-xs text-ink-soft">Paste the full link of each page. Leave a box empty to hide that icon. WhatsApp uses the phone number above.</p>
+          <div className="grid gap-4 md:grid-cols-2">
+            {SOCIALS.map(([key, label, placeholder]) => (
+              <div key={key}>
+                <label className="label" htmlFor={key}>{label}</label>
+                <input id={key} type="url" className={`input ${errors[key] ? 'input-error' : ''}`} placeholder={placeholder} {...register(key, { pattern: { value: /^https?:\/\/\S+$/i, message: 'Link must start with https://' } })} />
+                <FieldError error={errors[key]} />
+              </div>
+            ))}
+          </div>
         </section>
 
         <section className={`${card} xl:col-span-2`}>

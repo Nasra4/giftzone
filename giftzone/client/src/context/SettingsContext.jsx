@@ -9,6 +9,8 @@ const DEFAULTS = {
   delivery_fee: 3,
   free_delivery_threshold: 75,
   announcement_text: '',
+  social_instagram: '', social_facebook: '', social_tiktok: '', social_youtube: '',
+  social_x: '', social_telegram: '', social_snapchat: '', social_linkedin: '',
   hero_image: 'https://images.unsplash.com/photo-1513885535751-8b9238bd345a?auto=format&fit=crop&w=1920&q=80',
   promo_banners: [],
 };

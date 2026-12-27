@@ -12,8 +12,8 @@ import SafeImage from '../components/SafeImage';
 import Rating from '../components/Rating';
 import NewsletterForm from '../components/NewsletterForm';
 import { SectionHeading } from '../components/ui';
-import { SOCIALS } from '../components/Footer';
 import { money } from '../utils/format';
+import { socialsFrom } from '../components/Footer';
 
 const OCCASIONS = [
   ['Birthday', 'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=600&q=80'],
@@ -45,6 +45,7 @@ function ProductRow({ state, onQuickView, count = 4 }) {
 
 export default function Home() {
   const s = useSettings();
+  const instagram = socialsFrom(s).find((x) => x.label === 'Instagram')?.href || '/contact';
   const [quick, setQuick] = useState(null);
   const categories = useFetch(() => categoryService.list(), []);
   const best = useFetch(() => productService.list({ sort: 'best_selling', limit: 8 }), []);
@@ -187,10 +188,10 @@ export default function Home() {
 
       {/* INSTAGRAM */}
       <section className="container-x pt-20">
-        <SectionHeading eyebrow="Follow us" title="@giftzone on Instagram" action={<a href={SOCIALS[0].href} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-brand hover:underline">Follow →</a>} />
+        <SectionHeading eyebrow="Follow us" title="@giftzone on Instagram" action={<a href={instagram} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-brand hover:underline">Follow →</a>} />
         <div className="grid grid-cols-3 gap-2 sm:gap-4 lg:grid-cols-6">
           {INSTA.map((img, i) => (
-            <a key={i} href={SOCIALS[0].href} target="_blank" rel="noopener noreferrer" aria-label="Open GiftZone on Instagram" className="group relative aspect-square overflow-hidden rounded-xl">
+            <a key={i} href={instagram} target="_blank" rel="noopener noreferrer" aria-label="Open GiftZone on Instagram" className="group relative aspect-square overflow-hidden rounded-xl">
               <SafeImage src={img} alt="" width={400} className="transition duration-500 group-hover:scale-110" />
               <span className="absolute inset-0 flex items-center justify-center bg-brand/70 text-3xl text-white opacity-0 transition group-hover:opacity-100"><FaInstagram /></span>
             </a>

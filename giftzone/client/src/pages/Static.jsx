@@ -8,7 +8,7 @@ import { errMsg } from '../services/api';
 import { useSettings } from '../context/SettingsContext';
 import SafeImage from '../components/SafeImage';
 import { FieldError, Spinner } from '../components/ui';
-import { SOCIALS } from '../components/Footer';
+import { socialsFrom } from '../components/Footer';
 
 export function About() {
   return (
@@ -74,7 +74,7 @@ export function Contact() {
             {s.store_phone && <p className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-soft text-brand"><FiPhone /></span><a href={`tel:${s.store_phone.replace(/\s/g, '')}`} className="hover:text-brand">{s.store_phone}</a></p>}
             {s.store_address && <p className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-soft text-brand"><FiMapPin /></span>{s.store_address}</p>}
           </div>
-          <div className="card flex items-center gap-3 p-6">{SOCIALS.map(({ icon: Icon, label, href }) => <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-soft text-brand transition hover:bg-brand hover:text-white"><Icon /></a>)}<span className="ml-2 text-sm text-ink-soft">Follow GiftZone</span></div>
+          <div className="card flex items-center gap-3 p-6">{socialsFrom(s).map(({ icon: Icon, label, href }) => <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-soft text-brand transition hover:bg-brand hover:text-white"><Icon /></a>)}<span className="ml-2 text-sm text-ink-soft">Follow GiftZone</span></div>
         </aside>
       </div>
       <section id="faq" className="mx-auto mt-16 max-w-3xl">

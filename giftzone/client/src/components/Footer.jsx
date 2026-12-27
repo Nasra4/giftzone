@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { FaInstagram, FaFacebookF, FaTiktok, FaWhatsapp } from 'react-icons/fa';
+import { FaInstagram, FaFacebookF, FaTiktok, FaWhatsapp, FaYoutube, FaXTwitter, FaTelegram, FaSnapchat, FaLinkedinIn } from 'react-icons/fa6';
 import { FiMail, FiPhone, FiMapPin } from 'react-icons/fi';
 import Logo from './Logo';
 import NewsletterForm from './NewsletterForm';
@@ -7,16 +7,28 @@ import { useSettings } from '../context/SettingsContext';
 import { categoryService } from '../services';
 import useFetch from '../hooks/useFetch';
 
-export const SOCIALS = [
-  { icon: FaInstagram, label: 'Instagram', href: import.meta.env.VITE_INSTAGRAM_URL || 'https://www.instagram.com/' },
-  { icon: FaFacebookF, label: 'Facebook', href: import.meta.env.VITE_FACEBOOK_URL || 'https://www.facebook.com/' },
-  { icon: FaTiktok, label: 'TikTok', href: import.meta.env.VITE_TIKTOK_URL || 'https://www.tiktok.com/' },
+const SOCIAL_DEFS = [
+  ['social_instagram', FaInstagram, 'Instagram'],
+  ['social_facebook', FaFacebookF, 'Facebook'],
+  ['social_tiktok', FaTiktok, 'TikTok'],
+  ['social_youtube', FaYoutube, 'YouTube'],
+  ['social_x', FaXTwitter, 'X (Twitter)'],
+  ['social_telegram', FaTelegram, 'Telegram'],
+  ['social_snapchat', FaSnapchat, 'Snapchat'],
+  ['social_linkedin', FaLinkedinIn, 'LinkedIn'],
 ];
+
+// Social links come from Admin → Settings. Only links that were filled in are shown.
+export const socialsFrom = (settings) =>
+  SOCIAL_DEFS
+    .map(([key, icon, label]) => ({ icon, label, href: settings[key] }))
+    .filter((x) => /^https?:\/\//i.test(x.href || ''));
 
 export default function Footer() {
   const s = useSettings();
   const { data: categories } = useFetch(() => categoryService.list(), []);
   const wa = (s.store_phone || '').replace(/\D/g, '');
+  const socials = socialsFrom(s);
 
   return (
     <footer className="mt-20 bg-ink text-white/80">
@@ -25,7 +37,7 @@ export default function Footer() {
           <Logo light />
           <p className="mt-4 text-sm leading-relaxed">Make Every Moment Special. Beautiful gifts, personal touches and reliable delivery, all in one place.</p>
           <div className="mt-5 flex gap-2">
-            {SOCIALS.map(({ icon: Icon, label, href }) => (
+            {socials.map(({ icon: Icon, label, href }) => (
               <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 transition hover:bg-brand"><Icon /></a>
             ))}
             {wa && <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 transition hover:bg-brand"><FaWhatsapp /></a>}
