@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { Chart, registerables } from 'chart.js';
 
 Chart.register(...registerables);
@@ -17,7 +17,7 @@ export function ChartCanvas({ config, height = 280 }) {
 
 export const PageHeader = ({ title, subtitle, action }) => (
   <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-    <div><h1 className="font-display text-3xl font-bold">{title}</h1>{subtitle && <p className="text-sm text-ink-soft">{subtitle}</p>}</div>
+    <div className="min-w-0"><h1 className="font-display text-2xl font-bold sm:text-3xl">{title}</h1>{subtitle && <p className="text-sm text-ink-soft">{subtitle}</p>}</div>
     {action}
   </div>
 );
@@ -32,12 +32,31 @@ export const StatCard = ({ icon: Icon, label, value, tone = 'brand' }) => {
   );
 };
 
-export const Table = ({ head, children, empty }) => (
-  <div className="card overflow-x-auto">
-    <table className="w-full min-w-[640px] text-left text-sm">
-      <thead className="border-b border-gray-100 bg-gray-50/60 text-xs uppercase tracking-wider text-ink-soft"><tr>{head.map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
-      <tbody className="divide-y divide-gray-100">{children}</tbody>
-    </table>
-    {empty && <p className="p-8 text-center text-sm text-ink-soft">{empty}</p>}
-  </div>
-);
+// Desktop/tablet: a normal scrollable table.
+// Phones (< 768px): every row becomes a small card, with each cell labelled by its column heading.
+// The labels are generated from `head`, so pages don't need any extra markup.
+export function Table({ head, children, empty }) {
+  const id = `rt${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const labels = head
+    .map((h, i) => (h && h !== 'Actions' ? `.${id} td:nth-child(${i + 1})::before{content:${JSON.stringify(h)}}` : `.${id} td:nth-child(${i + 1})::before{content:none}`))
+    .join('');
+  const css = `@media (max-width:767px){
+    .${id}{min-width:0!important}
+    .${id} thead{display:none}
+    .${id},.${id} tbody,.${id} tr,.${id} td{display:block;width:100%}
+    .${id} tr{padding:.75rem 1rem}
+    .${id} td{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.3rem 0!important;text-align:right;min-width:0}
+    .${id} td::before{flex-shrink:0;font-size:.7rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#6B6B6B;text-align:left}
+    ${labels}
+  }`;
+  return (
+    <div className="card overflow-x-auto">
+      <style>{css}</style>
+      <table className={`${id} w-full text-left text-sm md:min-w-[640px]`}>
+        <thead className="border-b border-gray-100 bg-gray-50/60 text-xs uppercase tracking-wider text-ink-soft"><tr>{head.map((h, i) => <th key={`${h}-${i}`} className="px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
+        <tbody className="divide-y divide-gray-100">{children}</tbody>
+      </table>
+      {empty && <p className="p-8 text-center text-sm text-ink-soft">{empty}</p>}
+    </div>
+  );
+}
